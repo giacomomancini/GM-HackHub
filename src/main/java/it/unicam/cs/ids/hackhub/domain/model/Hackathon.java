@@ -104,6 +104,25 @@ public class Hackathon {
         return "CONCLUSO".equals(this.stato.getNomeStato());
     }
 
+    /**
+     * Verifica se le iscrizioni sono aperte.
+     * È aperto solo se lo stato è IN_ISCRIZIONE e la data/ora attuale non supera scadenzaIscrizioni.
+     */
+    public boolean isIscrizioneAperta() {
+        if (!"IN_ISCRIZIONE".equals(this.stato.getNomeStato())) {
+            return false;
+        }
+        return !LocalDateTime.now().isAfter(scadenzaIscrizioni);
+    }
+
+    /**
+     * Delega l'iscrizione del team allo stato corrente (State Pattern).
+     */
+    public void iscriviTeam(Team team) {
+        Objects.requireNonNull(team, "Il team non può essere nullo");
+        this.stato.iscriviTeam(this, team);
+    }
+
     public boolean isInvioAperto() {
         if (!"IN_CORSO".equals(this.stato.getNomeStato())) {
             return false;
@@ -118,10 +137,6 @@ public class Hackathon {
         return this.giudice.getId().equals(idGiudice);
     }
 
-    /**
-     * Verifica se il supporto dei mentori è aperto.
-     * È aperto solo se lo stato è IN_CORSO e il mentore fa parte dello staff assegnato.
-     */
     public boolean isSupportoAperto(String idMentore) {
         if (!"IN_CORSO".equals(this.stato.getNomeStato())) {
             return false;
