@@ -1,15 +1,23 @@
 package it.unicam.cs.ids.hackhub.domain.model;
 
+import jakarta.persistence.*;
 import java.util.Objects;
 
 /**
  * Rappresenta un utente registrato alla piattaforma HackHub.
  */
+@Entity
+@Inheritance(strategy = InheritanceType.JOINED)
 public class Utente {
-    private final String id;
-    private final String nome;
-    private final String email;
+    @Id
+    private String id;
+    private String nome;
+    @Column(unique = true, nullable = false)
+    private String email;
     private String password;
+
+    protected Utente() {
+    }
 
     public Utente(String id, String nome, String email, String password) {
         this.id = Objects.requireNonNull(id, "L'id utente non può essere nullo");

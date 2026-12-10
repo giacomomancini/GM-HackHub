@@ -5,31 +5,45 @@ import it.unicam.cs.ids.hackhub.domain.state.HackathonState;
 import it.unicam.cs.ids.hackhub.domain.state.InCorsoState;
 import it.unicam.cs.ids.hackhub.domain.state.InIscrizioneState;
 import it.unicam.cs.ids.hackhub.domain.state.InValutazioneState;
+import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
+@Entity
 public class Hackathon {
-    private final String id;
-    private final String nome;
-    private final String regolamento;
-    private final LocalDateTime scadenzaIscrizioni;
-    private final LocalDateTime dataInizio;
-    private final LocalDateTime dataFine;
-    private final String luogo;
-    private final double premio;
-    private final int dimMaxTeam;
+    @Id
+    private String id;
+    private String nome;
+    private String regolamento;
+    private LocalDateTime scadenzaIscrizioni;
+    private LocalDateTime dataInizio;
+    private LocalDateTime dataFine;
+    private String luogo;
+    private double premio;
+    private int dimMaxTeam;
 
-    private final Organizzatore organizzatore;
-    private final Giudice giudice;
-    private final List<Mentore> mentori = new ArrayList<>();
+    @ManyToOne
+    private Organizzatore organizzatore;
+    @ManyToOne
+    private Giudice giudice;
+    @ManyToMany
+    private List<Mentore> mentori = new ArrayList<>();
 
-    private final List<Team> teamIscritti = new ArrayList<>();
-    private final List<Sottomissione> sottomissioni = new ArrayList<>();
-    private final List<RichiestaSupporto> richiesteSupporto = new ArrayList<>();
+    @ManyToMany
+    private List<Team> teamIscritti = new ArrayList<>();
+    @OneToMany(cascade = CascadeType.ALL)
+    private List<Sottomissione> sottomissioni = new ArrayList<>();
+    @OneToMany(cascade = CascadeType.ALL)
+    private List<RichiestaSupporto> richiesteSupporto = new ArrayList<>();
 
+    @Transient
     private HackathonState stato;
+    private String nomeStato;
     private String idTeamVincitore;
+
+    protected Hackathon() {
+    }
 
     public Hackathon(String id,
                      String nome,
@@ -60,6 +74,25 @@ public class Hackathon {
         }
         this.mentori.addAll(mentori);
         this.stato = (statoIniziale != null) ? statoIniziale : new InIscrizioneState();
+        this.nomeStato = this.stato.getNomeStato();
+    }
+
+    @PrePersist
+    @PreUpdate
+    private void sincronizzaNomeStato() {
+        if (this.stato != null) {
+            this.nomeStato = this.stato.getNomeStato();
+        }
+    }
+
+    @PostLoad
+    private void ricostruisciStato() {
+        this.stato = switch (this.nomeStato != null ? this.nomeStato : "IN_ISCRIZIONE") {
+            case "IN_CORSO" -> new InCorsoState();
+            case "IN_VALUTAZIONE" -> new InValutazioneState();
+            case "CONCLUSO" -> new ConclusoState();
+            default -> new InIscrizioneState();
+        };
     }
 
     public String getId() { return id; }

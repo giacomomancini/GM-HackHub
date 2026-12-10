@@ -1,5 +1,6 @@
 package it.unicam.cs.ids.hackhub.domain.model;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.Optional;
@@ -7,6 +8,7 @@ import java.util.Optional;
 /**
  * Rappresenta una richiesta di supporto inviata da un Team durante l'Hackathon.
  */
+@Entity
 public class RichiestaSupporto {
 
     public enum StatoRichiesta {
@@ -15,13 +17,19 @@ public class RichiestaSupporto {
         RISOLTA
     }
 
-    private final String id;
-    private final String teamId;
-    private final String oggetto;
-    private final String messaggio;
-    private final LocalDateTime dataCreazione;
+    @Id
+    private String id;
+    private String teamId;
+    private String oggetto;
+    private String messaggio;
+    private LocalDateTime dataCreazione;
+    @Enumerated(EnumType.STRING)
     private StatoRichiesta stato;
+    @OneToOne(cascade = CascadeType.ALL)
     private PropostaCall propostaCall;
+
+    protected RichiestaSupporto() {
+    }
 
     public RichiestaSupporto(String id, String teamId, String oggetto, String messaggio) {
         this.id = Objects.requireNonNull(id, "L'id della richiesta non può essere nullo");

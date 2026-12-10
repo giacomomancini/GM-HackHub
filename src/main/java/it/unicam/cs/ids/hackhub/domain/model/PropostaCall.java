@@ -1,15 +1,24 @@
 package it.unicam.cs.ids.hackhub.domain.model;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
 /**
  * Rappresenta la proposta di una call di supporto avanzata da un Mentore per un Team.
  */
+@Entity
 public class PropostaCall {
-    private final LocalDateTime dataOraProposta;
-    private final String linkPrenotazione;
-    private final Mentore mentore;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private LocalDateTime dataOraProposta;
+    private String linkPrenotazione;
+    @ManyToOne
+    private Mentore mentore;
+
+    protected PropostaCall() {
+    }
 
     public PropostaCall(LocalDateTime dataOraProposta, String linkPrenotazione, Mentore mentore) {
         this.dataOraProposta = Objects.requireNonNull(dataOraProposta, "La data/ora della call non può essere nulla");

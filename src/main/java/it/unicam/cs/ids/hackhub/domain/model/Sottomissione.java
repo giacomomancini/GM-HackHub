@@ -1,17 +1,24 @@
 package it.unicam.cs.ids.hackhub.domain.model;
 
+import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.Optional;
 
+@Entity
 public class Sottomissione {
-    private final String id;
-    private final String teamId;
+    @Id
+    private String id;
+    private String teamId;
     private String titoloProgetto;
     private String descrizione;
     private String repoURL;
     private LocalDateTime dataInvio;
+    @OneToOne(cascade = CascadeType.ALL)
     private Valutazione valutazione;
+
+    protected Sottomissione() {
+    }
 
     public Sottomissione(String id, String teamId, String titoloProgetto, String descrizione, String repoURL) {
         this.id = Objects.requireNonNull(id);
